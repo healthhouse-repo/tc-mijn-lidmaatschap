@@ -1,15 +1,14 @@
-import { ggLogin, buildMember, hashCode, sign, codeGet, codeSet, codeDel, norm, memberName, contractKind, euro } from './_lib.mjs';
+import { ggLogin, buildMember, hashCode, sign, codeGet, codeSet, codeDel, norm, memberName, contractKind, euro, memberQrToken } from './_lib.mjs';
 
 // ---------- DEMO MODE ----------
-const DEMO_ACCOUNTS = {
+const DEMO_MEMBERS = {
   'test@teamchamp.nl': {
     password: 'TeamChamp2025!',
     members: [
       { id: '99901', memberNr: 'TC-0001', subscriptionId: 'SUB-001', email: 'test@teamchamp.nl',
         name: 'Ali Demir', abo: 'Kickboksen Unlimited', aboFull: 'Kickboksen Unlimited - Jaarcontract',
         contractKind: 'jaarcontract', price: '49,99', visits: 87,
-        contractStart: '2024-09-01', gotgribEndDate: '2025-09-01', status: 'active',
-        qrToken: 'demo-qr-ali-99901' },
+        contractStart: '2024-09-01', gotgribEndDate: '2025-09-01', status: 'active' },
     ],
   },
   'demo@teamchamp.nl': {
@@ -18,11 +17,20 @@ const DEMO_ACCOUNTS = {
       { id: '99902', memberNr: 'TC-0042', subscriptionId: 'SUB-042', email: 'demo@teamchamp.nl',
         name: 'Fatima El Amrani', abo: 'Ladies Only Kickboksen', aboFull: 'Ladies Only Kickboksen - Maandelijks opzegbaar',
         contractKind: 'maandelijks opzegbaar', price: '54,99', visits: 134,
-        contractStart: '2024-03-15', gotgribEndDate: null, status: 'active',
-        qrToken: 'demo-qr-fatima-99902' },
+        contractStart: '2024-03-15', gotgribEndDate: null, status: 'active' },
     ],
   },
 };
+
+// Generate real JWT QR tokens for demo accounts at runtime
+function getDemoAccount(email) {
+  const acct = DEMO_MEMBERS[email];
+  if (!acct) return null;
+  return {
+    ...acct,
+    members: acct.members.map(m => ({ ...m, qrToken: memberQrToken(m.id, m.memberNr) })),
+  };
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
@@ -31,7 +39,7 @@ export default async function handler(req, res) {
   if (!id) return res.status(400).json({ error: 'leeg' });
 
   // --- DEMO MODE ---
-  const demo = DEMO_ACCOUNTS[id];
+  const demo = getDemoAccount(id);
   if (demo) {
     // Password-based login
     if (password) {

@@ -1,5 +1,11 @@
 import { verifyQrToken, ggLogin, ggSearch, memberName, registerCheckin } from './_lib.mjs';
 
+// Demo member lookup (no GotGrib needed)
+const DEMO_MEMBERS = {
+  '99901': { name: 'Ali Demir', memberNr: 'TC-0001' },
+  '99902': { name: 'Fatima El Amrani', memberNr: 'TC-0042' },
+};
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
   const { qr } = req.body || {};
@@ -8,18 +14,30 @@ export default async function handler(req, res) {
   const data = verifyQrToken(qr);
   if (!data) return res.status(400).json({ error: 'invalid_qr', message: 'QR-code niet geldig' });
 
-  try {
-    const cookie = await ggLogin();
-    const list = await ggSearch(cookie, String(data.nr || data.mid));
-    const member = list.find(m => String(m.id) === String(data.mid)) || list[0];
-    const name = member ? memberName(member) : `Lid ${data.nr}`;
+  const memberId = String(data.mid);
+  const memberNr = String(data.nr);
 
-    const result = await registerCheckin(String(data.mid), String(data.nr), name);
+  try {
+    let name;
+
+    // Check if it's a demo member first
+    const demoMember = DEMO_MEMBERS[memberId];
+    if (demoMember) {
+      name = demoMember.name;
+    } else {
+      // Production: look up via GotGrib
+      const cookie = await ggLogin();
+      const list = await ggSearch(cookie, memberNr);
+      const member = list.find(m => String(m.id) === memberId) || list[0];
+      name = member ? memberName(member) : `Lid ${memberNr}`;
+    }
+
+    const result = await registerCheckin(memberId, memberNr, name);
 
     return res.status(200).json({
       ok: true,
       duplicate: result.duplicate,
-      member: { id: data.mid, memberNr: data.nr, name },
+      member: { id: memberId, memberNr, name },
       time: result.checkin.time,
     });
   } catch (e) {
