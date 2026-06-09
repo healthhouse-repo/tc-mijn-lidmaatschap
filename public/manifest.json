@@ -1,0 +1,12 @@
+{
+  "name": "Team Champ — Mijn Lidmaatschap",
+  "short_name": "Team Champ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#EB2332",
+  "icons": [
+    { "src": "https://teamchamp.nl/wp-content/uploads/2024/01/cropped-favicon-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "https://teamchamp.nl/wp-content/uploads/2024/01/cropped-favicon-192x192.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

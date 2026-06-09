@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aanvragen goedkeuren — Team Champ</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a; --surface: #111111; --surface2: #1a1a1a;
+  --red: #EB2332; --red-hover: #ff3344;
+  --white: #FAFAFA; --muted: #999; --muted-light: #ccc;
+  --line: rgba(255,255,255,0.08); --line2: rgba(255,255,255,0.12);
+  --green: #22c55e; --green-soft: rgba(34,197,94,0.12);
+  --amber: #f59e0b; --amber-soft: rgba(245,158,11,0.12);
+  --blue: #3b82f6; --blue-soft: rgba(59,130,246,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--white); }
+header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 18px 24px; }
+.head-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.logo { font-weight: 900; font-size: 18px; text-transform: uppercase; }
+.logo .t { color: var(--white); }
+.logo .c { color: var(--red); }
+header h1 { font-size: 12px; font-weight: 800; color: var(--muted); margin-left: auto; text-transform: uppercase; letter-spacing: 0.06em; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 24px 18px 80px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 14px; }
+label { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+input { width: 100%; padding: 14px 16px; background: var(--surface2); border: 1px solid var(--line2); border-radius: 12px; font-size: 15px; color: var(--white); font-family: inherit; outline: none; }
+input:focus { border-color: var(--red); }
+.btn { display: block; width: 100%; text-align: center; padding: 14px; border-radius: 12px; border: none; font-weight: 800; font-size: 15px; cursor: pointer; font-family: inherit; margin-top: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.btn.red { background: var(--red); color: #fff; }
+.btn.red:hover { background: var(--red-hover); }
+.err { color: var(--red); font-size: 13px; margin-top: 8px; font-weight: 700; }
+.toprow { display: flex; align-items: center; margin-bottom: 14px; }
+.count { font-size: 13px; color: var(--muted); font-weight: 600; }
+.refresh { margin-left: auto; font-size: 13px; color: var(--red); cursor: pointer; font-weight: 800; background: none; border: none; font-family: inherit; text-transform: uppercase; letter-spacing: 0.04em; }
+.req { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 14px; }
+.req.done { opacity: 0.5; }
+.rtop { display: flex; align-items: flex-start; gap: 12px; }
+.rtag { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; padding: 5px 10px; border-radius: 6px; white-space: nowrap; }
+.rtag.opzegging { background: rgba(235,35,50,0.12); color: var(--red); }
+.rtag.wijziging, .rtag.omwissel { background: var(--blue-soft); color: var(--blue); }
+.rtag.pauze, .rtag.gegevens { background: var(--amber-soft); color: var(--amber); }
+.rname { font-weight: 900; font-size: 16px; text-transform: uppercase; }
+.rmeta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.rtime { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; font-weight: 600; }
+.rgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin: 14px 0; font-size: 13px; }
+.rgrid .k { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+.rgrid .v { font-weight: 700; margin-top: 2px; }
+.rgrid .v.date { color: var(--red); }
+.actions { display: flex; gap: 10px; margin-top: 10px; }
+.actions button { flex: 1; padding: 12px; border-radius: 10px; border: none; font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; text-transform: uppercase; letter-spacing: 0.02em; }
+.ok { background: var(--green); color: #fff; }
+.ok:hover { background: #16a34a; }
+.no { background: transparent; color: var(--red); border: 1.5px solid var(--red) !important; flex: 0 0 auto !important; padding: 12px 18px !important; }
+.no:hover { background: rgba(235,35,50,0.08); }
+.resolved { font-weight: 800; padding: 10px 0; text-align: center; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+.resolved.approved { color: var(--green); }
+.resolved.rejected { color: var(--red); }
+.empty { text-align: center; color: var(--muted); padding: 40px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header><div class="head-in"><div class="logo"><span class="t">TEAM </span><span class="c">CHAMP</span></div><h1>Aanvragen ter goedkeuring</h1></div></header>
+<div class="wrap">
+  <div id="login">
+    <div class="card" style="max-width:420px;margin:30px auto">
+      <label>Beheerwachtwoord</label>
+      <input id="pass" type="password" placeholder="••••••••">
+      <button class="btn red" onclick="login()">Inloggen</button>
+      <div class="err" id="loginErr"></div>
+    </div>
+  </div>
+  <div id="panel" style="display:none">
+    <div class="toprow"><div class="count" id="count">Laden...</div><button class="refresh" onclick="loadList()">↻ Vernieuwen</button></div>
+    <div id="queue"></div>
+  </div>
+</div>
+
+<script>
+const MK=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+let PASS='';
+function timeago(iso){ try{const d=new Date(iso);return d.getDate()+' '+MK[d.getMonth()]+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}catch{return''} }
+async function api(path,body){ const r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); let d={};try{d=await r.json()}catch{} return {status:r.status,...d}; }
+
+async function login(){
+  PASS=document.getElementById('pass').value;
+  const res=await api('admin-list',{pass:PASS});
+  if(res.ok){ sessionStorage.setItem('tc_admin',PASS); document.getElementById('login').style.display='none'; document.getElementById('panel').style.display='block'; render(res.items); }
+  else document.getElementById('loginErr').textContent='Wachtwoord klopt niet.';
+}
+async function loadList(){ const res=await api('admin-list',{pass:PASS}); if(res.ok) render(res.items); }
+
+function render(items){
+  const open=items.filter(i=>i.status==='pending').length;
+  document.getElementById('count').textContent = open? `${open} aanvragen wachten op jou (${items.length} totaal)` : `Geen openstaande aanvragen (${items.length} totaal)`;
+  const q=document.getElementById('queue'); q.innerHTML='';
+  if(!items.length){ q.innerHTML='<div class="empty">Nog geen aanvragen.</div>'; return; }
+  items.forEach(r=>q.appendChild(card(r)));
+}
+function card(r){
+  const p=r.payload||{};const m=r.member||{};
+  const d=document.createElement('div');d.className='req'+(r.status!=='pending'?' done':'');
+  const datum=p.einddatum||p.pauzeTot||p.nieuwAbo||p.naar||'';
+  let inner=`<div class="rtop">
+    <span class="rtag ${r.type}">${r.type}</span>
+    <div><div class="rname">${m.name||''}</div><div class="rmeta">Lid ${m.memberNr||''} · ${m.abo||''}</div></div>
+    <div class="rtime">${timeago(r.createdAt)}</div></div>
+  <div class="rgrid">
+    <div><div class="k">Contract</div><div class="v">${m.contractKind||'-'}</div></div>
+    <div><div class="k">Reden</div><div class="v">${p.reden||'-'}</div></div>
+    ${datum?`<div><div class="k">Datum / keuze</div><div class="v date">${datum}</div></div>`:''}
+    <div><div class="k">E-mail lid</div><div class="v">${m.email||'-'}</div></div>
+  </div>`;
+  if(p.bewijs||p.bewijsFile){
+    let file='';
+    if(p.bewijsFile&&p.bewijsFile.data){
+      if(String(p.bewijsFile.type||'').startsWith('image'))
+        file=`<a href="${p.bewijsFile.data}" target="_blank"><img src="${p.bewijsFile.data}" style="max-width:170px;border-radius:8px;border:1px solid var(--line);display:block;margin-top:6px"></a>`;
+      else file=`<a href="${p.bewijsFile.data}" download="${p.bewijsFile.name}" style="color:var(--red);font-weight:800">Bewijs downloaden</a>`;
+    }
+    inner+=`<div class="rgrid"><div><div class="k">Bewijs</div><div class="v">${p.bewijs||''}<br>${file}</div></div></div>`;
+  }
+  if(r.status==='pending'){
+    inner+=`<div class="actions">
+      <button class="no" onclick="act('${r.id}','reject')">Afkeuren</button>
+      <button class="ok" onclick="act('${r.id}','approve')">Goedkeuren & bevestigen</button></div>`;
+  } else {
+    inner+=`<div class="resolved ${r.status}">${r.status==='approved'?'✓ Goedgekeurd':'✕ Afgekeurd'}</div>`;
+  }
+  d.innerHTML=inner; return d;
+}
+async function act(id,action){
+  let note='';
+  if(action==='reject') note=prompt('Reden voor afkeuren:')||'';
+  const res=await api('admin-action',{pass:PASS,id,action,note});
+  if(res.ok) loadList(); else alert('Er ging iets mis.');
+}
+(function(){ const p=sessionStorage.getItem('tc_admin'); if(p){ document.getElementById('pass').value=p; login(); } })();
+</script>
+</body>
+</html>

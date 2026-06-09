@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Check-in Scanner — Team Champ</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a; --surface: #111111; --surface2: #1a1a1a;
+  --red: #EB2332; --red-hover: #ff3344;
+  --white: #FAFAFA; --muted: #999; --line: rgba(255,255,255,0.08);
+  --green: #22c55e; --green-soft: rgba(34,197,94,0.12);
+  --amber: #f59e0b;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--white); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+
+.header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 16px 24px; display: flex; align-items: center; gap: 16px; }
+.logo { font-weight: 900; font-size: 20px; text-transform: uppercase; }
+.logo .team { color: var(--white); }
+.logo .champ { color: var(--red); }
+.header-title { font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.header-stats { margin-left: auto; display: flex; gap: 24px; }
+.stat { text-align: center; }
+.stat .num { font-size: 28px; font-weight: 900; color: var(--red); }
+.stat .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+
+.main { display: grid; grid-template-columns: 1fr 1fr; height: calc(100vh - 73px); }
+.scanner-side { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; border-right: 1px solid var(--line); }
+.list-side { display: flex; flex-direction: column; overflow: hidden; }
+
+.scanner-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 20px; }
+#reader { width: 360px; max-width: 100%; border-radius: 16px; overflow: hidden; border: 2px solid var(--line); }
+#reader video { width: 100%; display: block; border-radius: 14px; }
+
+/* ── Login ── */
+.login-box { max-width: 400px; margin: 0 auto; padding: 60px 32px; text-align: center; }
+.login-box .logo-big { font-size: 28px; font-weight: 900; text-transform: uppercase; margin-bottom: 8px; }
+.login-box input { width: 100%; padding: 14px 16px; background: var(--surface2); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; font-size: 15px; color: var(--white); font-family: inherit; outline: none; margin-top: 16px; }
+.login-box input:focus { border-color: var(--red); }
+.login-box button { width: 100%; padding: 14px; background: var(--red); color: #fff; border: none; border-radius: 12px; font-weight: 800; font-size: 15px; cursor: pointer; font-family: inherit; margin-top: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+.login-box button:hover { background: var(--red-hover); }
+.login-box .err { color: var(--red); font-size: 13px; margin-top: 8px; font-weight: 700; }
+
+/* ── Overlay ── */
+.checkin-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(8px); }
+.checkin-msg { text-align: center; animation: popIn 0.3s ease; }
+.checkin-msg .emoji { font-size: 80px; margin-bottom: 16px; }
+.checkin-msg .name { font-size: 36px; font-weight: 900; text-transform: uppercase; }
+.checkin-msg .sub { font-size: 16px; color: var(--muted); margin-top: 8px; font-weight: 600; }
+.checkin-msg.success .name { color: var(--green); }
+.checkin-msg.duplicate .name { color: var(--amber); }
+.checkin-msg.error .name { color: var(--red); }
+@keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ── List ── */
+.list-header { padding: 16px 20px; border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.list-scroll { flex: 1; overflow-y: auto; }
+.list-item { display: flex; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.list-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 14px; flex-shrink: 0; }
+.list-name { font-weight: 700; font-size: 15px; }
+.list-nr { font-size: 12px; color: var(--muted); margin-top: 1px; }
+.list-time { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 600; }
+.list-empty { text-align: center; color: var(--muted); padding: 40px; font-size: 14px; }
+
+@media (max-width: 900px) {
+  .main { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+  .scanner-side { padding: 24px; }
+  .list-side { max-height: 40vh; }
+}
+</style>
+</head>
+<body>
+
+<div id="loginView">
+  <div class="login-box">
+    <div class="logo-big"><span style="color:var(--white)">TEAM </span><span style="color:var(--red)">CHAMP</span></div>
+    <p style="color:var(--muted);font-size:14px">Check-in Scanner — Beheertoegang</p>
+    <input id="adminPass" type="password" placeholder="Beheerwachtwoord">
+    <button onclick="adminLogin()">Inloggen</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+</div>
+
+<div id="scannerView" style="display:none">
+  <div class="header">
+    <div>
+      <div class="logo"><span class="team">TEAM </span><span class="champ">CHAMP</span></div>
+      <div class="header-title">Check-in Scanner</div>
+    </div>
+    <div class="header-stats">
+      <div class="stat"><div class="num" id="todayCount">0</div><div class="label">Vandaag</div></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="scanner-side">
+      <div class="scanner-title">📷 Scan QR-code van lid</div>
+      <div id="reader"></div>
+    </div>
+    <div class="list-side">
+      <div class="list-header">Vandaag ingecheckt</div>
+      <div class="list-scroll" id="checkinList"><div class="list-empty">Nog geen check-ins vandaag</div></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+let PASS = '', scanner = null, processing = false;
+const fmtTime = (iso) => { try { const d = new Date(iso); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); } catch { return ''; } };
+
+async function api(path, body) {
+  const r = await fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json().catch(() => ({}));
+}
+
+async function adminLogin() {
+  PASS = document.getElementById('adminPass').value;
+  const res = await api('checkin-today', { pass: PASS });
+  if (res.ok) {
+    sessionStorage.setItem('tc_scan_pass', PASS);
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('scannerView').style.display = '';
+    renderList(res.checkins || []);
+    startScanner();
+  } else {
+    document.getElementById('loginErr').textContent = 'Wachtwoord klopt niet.';
+  }
+}
+
+function renderList(checkins) {
+  document.getElementById('todayCount').textContent = checkins.length;
+  const el = document.getElementById('checkinList');
+  if (!checkins.length) { el.innerHTML = '<div class="list-empty">Nog geen check-ins vandaag</div>'; return; }
+  const sorted = [...checkins].sort((a,b) => new Date(b.time) - new Date(a.time));
+  el.innerHTML = sorted.map(c => `
+    <div class="list-item">
+      <div class="list-dot"></div>
+      <div><div class="list-name">${c.name}</div><div class="list-nr">Lid ${c.memberNr}</div></div>
+      <div class="list-time">${fmtTime(c.time)}</div>
+    </div>`).join('');
+}
+
+function startScanner() {
+  scanner = new Html5Qrcode('reader');
+  scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1 }, onScan, () => {})
+    .catch(() => scanner.start({ facingMode: 'user' }, { fps: 10, qrbox: { width: 250, height: 250 } }, onScan, () => {}));
+}
+
+async function onScan(text) {
+  if (processing) return;
+  processing = true;
+  try {
+    const res = await api('checkin-scan', { qr: text });
+    showOverlay(res);
+    // Refresh list
+    const listRes = await api('checkin-today', { pass: PASS });
+    if (listRes.ok) renderList(listRes.checkins || []);
+  } catch {
+    showOverlay({ error: 'Verbindingsfout' });
+  }
+  setTimeout(() => { processing = false; }, 3000);
+}
+
+function showOverlay(res) {
+  const overlay = document.createElement('div');
+  overlay.className = 'checkin-overlay';
+  if (res.ok && !res.duplicate) {
+    overlay.innerHTML = `<div class="checkin-msg success"><div class="emoji">✅</div><div class="name">${res.member?.name || 'Welkom!'}</div><div class="sub">Goede training!</div></div>`;
+  } else if (res.ok && res.duplicate) {
+    overlay.innerHTML = `<div class="checkin-msg duplicate"><div class="emoji">👋</div><div class="name">${res.member?.name || 'Hoi!'}</div><div class="sub">Je was al ingecheckt</div></div>`;
+  } else {
+    overlay.innerHTML = `<div class="checkin-msg error"><div class="emoji">❌</div><div class="name">Niet herkend</div><div class="sub">${res.message || 'Vraag de balie om hulp'}</div></div>`;
+  }
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.remove(), 3000);
+}
+
+// Auto-login
+(function() {
+  const p = sessionStorage.getItem('tc_scan_pass');
+  if (p) { document.getElementById('adminPass').value = p; adminLogin(); }
+})();
+</script>
+</body>
+</html>

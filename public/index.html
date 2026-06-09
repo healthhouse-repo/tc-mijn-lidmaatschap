@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Mijn Lidmaatschap — Team Champ</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#EB2332">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="https://teamchamp.nl/wp-content/uploads/2024/01/cropped-favicon-32x32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="https://teamchamp.nl/wp-content/uploads/2024/01/cropped-favicon-192x192.png">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0a; --surface: #111111; --surface2: #1a1a1a; --surface3: #222222;
+  --red: #EB2332; --red-hover: #ff3344; --red-dark: #c41e2a;
+  --white: #FAFAFA; --muted: #999999; --muted-light: #cccccc;
+  --line: rgba(255,255,255,0.08); --line2: rgba(255,255,255,0.12);
+  --green: #22c55e; --green-soft: rgba(34,197,94,0.12);
+  --amber: #f59e0b; --amber-soft: rgba(245,158,11,0.12);
+  --blue: #3b82f6; --blue-soft: rgba(59,130,246,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Montserrat', sans-serif; background: var(--bg); color: var(--white); min-height: 100dvh; -webkit-font-smoothing: antialiased; }
+a { color: var(--red); text-decoration: none; }
+
+/* ── Header ── */
+.header { background: var(--surface); border-bottom: 1px solid var(--line); padding: 16px 20px; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(12px); }
+.header-in { max-width: 500px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+.logo { font-weight: 900; font-size: 18px; letter-spacing: 0.02em; text-transform: uppercase; }
+.logo .team { color: var(--white); }
+.logo .champ { color: var(--red); }
+.header-title { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.back-btn { background: none; border: none; color: var(--muted-light); font-size: 20px; cursor: pointer; padding: 4px 8px 4px 0; font-family: inherit; }
+.back-btn:hover { color: var(--white); }
+
+/* ── Layout ── */
+.wrap { max-width: 500px; margin: 0 auto; padding: 24px 20px 100px; }
+.view { display: none; } .view.active { display: block; }
+
+/* ── Cards ── */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+.card-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 14px; }
+
+/* ── Inputs ── */
+label.field { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+input, textarea, select { width: 100%; padding: 14px 16px; background: var(--surface2); border: 1px solid var(--line2); border-radius: 12px; font-size: 15px; color: var(--white); font-family: 'Montserrat', sans-serif; outline: none; transition: border-color 0.2s; }
+input:focus, textarea:focus, select:focus { border-color: var(--red); }
+input::placeholder, textarea::placeholder { color: #555; }
+textarea { resize: vertical; min-height: 100px; }
+select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='%23999'%3E%3Cpath d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; cursor: pointer; }
+select option { background: var(--surface2); color: var(--white); }
+
+/* ── Buttons ── */
+.btn { display: block; width: 100%; text-align: center; padding: 14px; border-radius: 12px; border: none; font-weight: 800; font-size: 15px; cursor: pointer; font-family: 'Montserrat', sans-serif; text-transform: uppercase; letter-spacing: 0.04em; transition: all 0.2s; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: var(--red-hover); }
+.btn-red:disabled { background: #333; color: #666; cursor: not-allowed; }
+.btn-dark { background: var(--surface2); color: var(--white); border: 1px solid var(--line2); }
+.btn-dark:hover { background: var(--surface3); }
+.btn-outline { background: transparent; color: var(--red); border: 2px solid var(--red); }
+.btn-outline:hover { background: rgba(235,35,50,0.08); }
+.btn-sm { padding: 10px 16px; font-size: 13px; width: auto; display: inline-block; }
+
+/* ── Utility ── */
+.err { color: var(--red); font-size: 13px; margin-top: 8px; font-weight: 700; }
+.success { color: var(--green); font-size: 13px; margin-top: 8px; font-weight: 700; }
+.mt12 { margin-top: 12px; } .mt16 { margin-top: 16px; } .mt24 { margin-top: 24px; }
+.mb8 { margin-bottom: 8px; } .mb16 { margin-bottom: 16px; }
+.gap12 > * + * { margin-top: 12px; }
+.text-center { text-align: center; }
+.text-muted { color: var(--muted); font-size: 13px; }
+
+/* ── Login ── */
+.login-hero { text-align: center; padding: 48px 0 32px; }
+.login-hero .logo-big { font-size: 32px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 8px; }
+.login-hero .logo-big .team { color: var(--white); }
+.login-hero .logo-big .champ { color: var(--red); }
+.login-hero p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.code-inputs { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+.code-inputs input { width: 48px; height: 56px; text-align: center; font-size: 24px; font-weight: 800; padding: 0; letter-spacing: 0; }
+
+/* ── Member Card ── */
+.member-card { background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%); border: 1px solid var(--line2); border-radius: 20px; padding: 24px; margin-bottom: 20px; position: relative; overflow: hidden; }
+.member-card::before { content: ''; position: absolute; top: -30px; right: -30px; width: 120px; height: 120px; background: var(--red); opacity: 0.06; border-radius: 50%; }
+.member-name { font-size: 22px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; }
+.member-nr { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+.member-abo { margin-top: 16px; display: flex; align-items: center; gap: 10px; }
+.member-abo .badge { background: rgba(235,35,50,0.12); color: var(--red); font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+.member-abo .price { color: var(--white); font-weight: 800; font-size: 16px; }
+.member-abo .price small { color: var(--muted); font-weight: 600; font-size: 12px; }
+.member-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+.member-grid .item .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700; }
+.member-grid .item .value { font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+/* ── Quick Actions ── */
+.actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.action-btn { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px 16px; cursor: pointer; transition: all 0.2s; text-align: left; }
+.action-btn:hover { border-color: var(--line2); background: var(--surface2); }
+.action-btn .icon { font-size: 24px; margin-bottom: 8px; }
+.action-btn .name { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; }
+.action-btn .desc { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+/* ── QR Code ── */
+.qr-card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px; text-align: center; margin-bottom: 20px; cursor: pointer; transition: all 0.2s; }
+.qr-card:hover { border-color: var(--red); }
+.qr-card .qr-title { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 16px; }
+.qr-card canvas { border-radius: 12px; }
+.qr-card .qr-hint { font-size: 12px; color: var(--muted); margin-top: 12px; }
+.qr-fullscreen { position: fixed; inset: 0; background: var(--bg); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px; }
+.qr-fullscreen .close-fs { position: absolute; top: 20px; right: 20px; background: var(--surface2); border: 1px solid var(--line2); color: var(--white); width: 40px; height: 40px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.qr-fullscreen .member-label { font-size: 14px; font-weight: 700; color: var(--muted); margin-top: 20px; }
+.qr-fullscreen .member-name-big { font-size: 20px; font-weight: 900; text-transform: uppercase; margin-top: 4px; }
+
+/* ── Check-in History ── */
+.history-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.history-item:last-child { border: none; }
+.history-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 14px; flex-shrink: 0; }
+.history-date { font-size: 14px; font-weight: 700; }
+.history-time { margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+/* ── Status tags ── */
+.tag { display: inline-block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 10px; border-radius: 6px; }
+.tag-active { background: var(--green-soft); color: var(--green); }
+.tag-pending { background: var(--amber-soft); color: var(--amber); }
+.tag-expired { background: rgba(235,35,50,0.12); color: var(--red); }
+
+/* ── Toast ── */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--green); color: #fff; padding: 12px 24px; border-radius: 12px; font-weight: 700; font-size: 14px; z-index: 1000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.toast.show { opacity: 1; }
+
+/* ── Loader ── */
+.spinner { display: inline-block; width: 20px; height: 20px; border: 2.5px solid var(--line2); border-top-color: var(--red); border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Sent confirmation ── */
+.sent-icon { width: 80px; height: 80px; border-radius: 50%; background: var(--green-soft); display: flex; align-items: center; justify-content: center; margin: 30px auto 16px; font-size: 36px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-in">
+    <button class="back-btn" id="backBtn" style="display:none" onclick="goBack()">←</button>
+    <div class="logo"><span class="team">TEAM </span><span class="champ">CHAMP</span></div>
+    <div class="header-title" id="headerTitle">Mijn Lidmaatschap</div>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- ═══ LOGIN ═══ -->
+  <div class="view active" id="v-login">
+    <div class="login-hero">
+      <div class="logo-big"><span class="team">TEAM </span><span class="champ">CHAMP</span></div>
+      <p>Log in om je lidmaatschap te beheren</p>
+    </div>
+    <div class="card gap12">
+      <label class="field">E-mailadres of lidnummer</label>
+      <input id="loginId" type="email" placeholder="naam@voorbeeld.nl" autocomplete="email" inputmode="email">
+      <button class="btn btn-red mt16" id="loginBtn" onclick="startLogin()">Doorgaan</button>
+      <div class="err" id="loginErr"></div>
+    </div>
+  </div>
+
+  <!-- ═══ CODE ═══ -->
+  <div class="view" id="v-code">
+    <div style="text-align:center;padding:24px 0 16px">
+      <div style="font-size:36px;margin-bottom:8px">📧</div>
+      <h2 style="font-size:18px;font-weight:800">Check je inbox</h2>
+      <p class="text-muted mt12">We hebben een 6-cijferige code gestuurd naar<br><strong id="codeEmail" style="color:var(--white)"></strong></p>
+    </div>
+    <div class="card">
+      <label class="field">Verificatiecode</label>
+      <div class="code-inputs">
+        <input type="tel" maxlength="1" class="ci" data-idx="0" inputmode="numeric" autocomplete="one-time-code">
+        <input type="tel" maxlength="1" class="ci" data-idx="1" inputmode="numeric">
+        <input type="tel" maxlength="1" class="ci" data-idx="2" inputmode="numeric">
+        <input type="tel" maxlength="1" class="ci" data-idx="3" inputmode="numeric">
+        <input type="tel" maxlength="1" class="ci" data-idx="4" inputmode="numeric">
+        <input type="tel" maxlength="1" class="ci" data-idx="5" inputmode="numeric">
+      </div>
+      <button class="btn btn-red mt16" id="verifyBtn" onclick="verifyCode()">Verifiëren</button>
+      <div class="err" id="codeErr"></div>
+    </div>
+    <p class="text-center text-muted mt16" style="font-size:12px">Code niet ontvangen? <a href="#" onclick="startLogin();return false">Opnieuw versturen</a></p>
+  </div>
+
+  <!-- ═══ HOME ═══ -->
+  <div class="view" id="v-home"></div>
+
+  <!-- ═══ DETAIL VIEWS ═══ -->
+  <div class="view" id="v-opzeggen"></div>
+  <div class="view" id="v-wijzigen"></div>
+  <div class="view" id="v-pauzeren"></div>
+  <div class="view" id="v-gegevens"></div>
+  <div class="view" id="v-sent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- QR Library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+
+<script>
+/* ─── State ─── */
+let TOKEN = '', MEMBERS = [], ACTIVE = null, LOGINID = '';
+const MK = ['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const fmt = (iso) => { try { const d = new Date(iso); return d.getDate() + ' ' + MK[d.getMonth()] + ' ' + d.getFullYear(); } catch { return '-'; } };
+const fmtTime = (iso) => { try { const d = new Date(iso); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); } catch { return ''; } };
+
+/* ─── API ─── */
+async function api(path, body) {
+  const r = await fetch('/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  let d = {}; try { d = await r.json(); } catch {}
+  return { status: r.status, ...d };
+}
+
+/* ─── Navigation ─── */
+function show(id, title) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('v-' + id).classList.add('active');
+  document.getElementById('backBtn').style.display = (id === 'login' || id === 'home') ? 'none' : '';
+  if (title) document.getElementById('headerTitle').textContent = title;
+}
+function goBack() { show('home', 'Mijn Lidmaatschap'); }
+
+/* ─── Login ─── */
+async function startLogin() {
+  const id = document.getElementById('loginId').value.trim();
+  if (!id) return;
+  LOGINID = id;
+  const btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  document.getElementById('loginErr').textContent = '';
+  try {
+    const res = await api('start', { identifier: id });
+    if (res.error && res.error !== 'server') { document.getElementById('loginErr').textContent = 'Probeer het opnieuw.'; return; }
+    document.getElementById('codeEmail').textContent = id;
+    show('code', 'Verificatie');
+    document.querySelector('.ci[data-idx="0"]').focus();
+  } catch (e) { document.getElementById('loginErr').textContent = 'Verbindingsfout.'; }
+  finally { btn.disabled = false; btn.textContent = 'Doorgaan'; }
+}
+
+/* ─── Code input ─── */
+document.querySelectorAll('.ci').forEach(inp => {
+  inp.addEventListener('input', (e) => {
+    const v = e.target.value.replace(/\D/g, '');
+    e.target.value = v.slice(0, 1);
+    if (v && e.target.dataset.idx < 5) {
+      const next = document.querySelector(`.ci[data-idx="${Number(e.target.dataset.idx) + 1}"]`);
+      if (next) next.focus();
+    }
+    if (document.querySelectorAll('.ci').length === 6) {
+      const code = [...document.querySelectorAll('.ci')].map(i => i.value).join('');
+      if (code.length === 6) verifyCode();
+    }
+  });
+  inp.addEventListener('keydown', (e) => {
+    if (e.key === 'Backspace' && !e.target.value && e.target.dataset.idx > 0) {
+      const prev = document.querySelector(`.ci[data-idx="${Number(e.target.dataset.idx) - 1}"]`);
+      if (prev) { prev.focus(); prev.value = ''; }
+    }
+  });
+  inp.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const txt = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+    [...document.querySelectorAll('.ci')].forEach((ci, i) => { ci.value = txt[i] || ''; });
+    if (txt.length === 6) verifyCode();
+  });
+});
+
+async function verifyCode() {
+  const code = [...document.querySelectorAll('.ci')].map(i => i.value).join('');
+  if (code.length !== 6) return;
+  const btn = document.getElementById('verifyBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+  document.getElementById('codeErr').textContent = '';
+  try {
+    const res = await api('verify', { identifier: LOGINID, code });
+    if (res.ok) {
+      TOKEN = res.token; MEMBERS = res.members;
+      localStorage.setItem('tc_token', TOKEN);
+      localStorage.setItem('tc_members', JSON.stringify(MEMBERS));
+      renderHome();
+    } else {
+      const msgs = { fout: `Code klopt niet. Nog ${res.resterend || '?'}×`, verlopen: 'Code verlopen, vraag een nieuwe aan.', te_vaak: 'Te veel pogingen, vraag een nieuwe code aan.' };
+      document.getElementById('codeErr').textContent = msgs[res.error] || 'Fout bij verificatie.';
+      document.querySelectorAll('.ci').forEach(i => i.value = '');
+      document.querySelector('.ci[data-idx="0"]').focus();
+    }
+  } catch { document.getElementById('codeErr').textContent = 'Verbindingsfout.'; }
+  finally { btn.disabled = false; btn.textContent = 'Verifiëren'; }
+}
+
+/* ─── Home ─── */
+function renderHome() {
+  ACTIVE = MEMBERS[0]; // eerste lid (of multi-select later)
+  const m = ACTIVE;
+  const statusTag = m.status === 'active' ? '<span class="tag tag-active">Actief</span>' : '<span class="tag tag-expired">' + (m.status || 'Onbekend') + '</span>';
+  const html = `
+    <div class="member-card">
+      <div class="member-name">${m.name}</div>
+      <div class="member-nr">Lidnummer ${m.memberNr} ${statusTag}</div>
+      <div class="member-abo">
+        <span class="badge">${m.abo}</span>
+        ${m.price ? '<span class="price">€' + m.price + ' <small>/mnd</small></span>' : ''}
+      </div>
+      <div class="member-grid">
+        <div class="item"><div class="label">Contract</div><div class="value">${m.contractKind || '-'}</div></div>
+        <div class="item"><div class="label">Startdatum</div><div class="value">${m.contractStart ? fmt(m.contractStart) : '-'}</div></div>
+        <div class="item"><div class="label">Bezoeken</div><div class="value">${m.visits || '-'}</div></div>
+        <div class="item"><div class="label">E-mail</div><div class="value" style="font-size:12px;word-break:break-all">${m.email || '-'}</div></div>
+      </div>
+    </div>
+
+    <div class="qr-card" onclick="showQrFullscreen()">
+      <div class="qr-title">📲 Inchecken</div>
+      <canvas id="qrCanvas"></canvas>
+      <div class="qr-hint">Tik om te vergroten · Laat scannen bij de balie</div>
+    </div>
+
+    <div class="card" id="historyCard">
+      <div class="card-title">📊 Check-in historie</div>
+      <div id="historyList" style="min-height:40px"><div class="text-center text-muted"><span class="spinner"></span></div></div>
+    </div>
+
+    <div class="card-title mt24" style="padding:0 4px">⚡ Wat wil je doen?</div>
+    <div class="actions-grid mt12">
+      <div class="action-btn" onclick="showOpzeggen()"><div class="icon">✕</div><div class="name">Opzeggen</div><div class="desc">Lidmaatschap beëindigen</div></div>
+      <div class="action-btn" onclick="showWijzigen()"><div class="icon">↔</div><div class="name">Wijzigen</div><div class="desc">Ander abonnement</div></div>
+      <div class="action-btn" onclick="showPauzeren()"><div class="icon">⏸</div><div class="name">Pauzeren</div><div class="desc">Tijdelijk stopzetten</div></div>
+      <div class="action-btn" onclick="showGegevens()"><div class="icon">✎</div><div class="name">Gegevens</div><div class="desc">IBAN, adres, etc.</div></div>
+    </div>
+
+    <button class="btn btn-dark mt24" onclick="logout()" style="font-size:13px;text-transform:none;font-weight:600;color:var(--muted)">Uitloggen</button>
+  `;
+  document.getElementById('v-home').innerHTML = html;
+  show('home', 'Mijn Lidmaatschap');
+  renderQr();
+  loadHistory();
+}
+
+/* ─── QR ─── */
+function renderQr() {
+  const canvas = document.getElementById('qrCanvas');
+  if (!canvas || !ACTIVE?.qrToken) return;
+  QRCode.toCanvas(canvas, ACTIVE.qrToken, { width: 200, margin: 2, color: { dark: '#FAFAFA', light: '#111111' } });
+}
+function showQrFullscreen() {
+  if (!ACTIVE?.qrToken) return;
+  const div = document.createElement('div');
+  div.className = 'qr-fullscreen';
+  div.innerHTML = `<button class="close-fs" onclick="this.parentElement.remove()">✕</button>
+    <canvas id="qrFull"></canvas>
+    <div class="member-label">Scan bij de balie</div>
+    <div class="member-name-big">${ACTIVE.name}</div>`;
+  document.body.appendChild(div);
+  QRCode.toCanvas(document.getElementById('qrFull'), ACTIVE.qrToken, { width: 280, margin: 2, color: { dark: '#FAFAFA', light: '#0a0a0a' } });
+}
+
+/* ─── History ─── */
+async function loadHistory() {
+  try {
+    const res = await api('checkin-history', { token: TOKEN, memberId: ACTIVE.id });
+    const el = document.getElementById('historyList');
+    if (!res.ok || !res.history?.length) { el.innerHTML = '<div class="text-muted text-center" style="padding:12px">Nog geen check-ins. Scan je QR-code bij de balie!</div>'; return; }
+    el.innerHTML = res.history.slice(0, 20).map(h =>
+      `<div class="history-item"><div class="history-dot"></div><div class="history-date">${fmt(h.date)}</div><div class="history-time">${fmtTime(h.time)}</div></div>`
+    ).join('');
+  } catch { document.getElementById('historyList').innerHTML = '<div class="text-muted text-center">Kon historie niet laden</div>'; }
+}
+
+/* ─── Opzeggen ─── */
+function showOpzeggen() {
+  const m = ACTIVE;
+  const isMonth = m.contractKind === 'maandelijks opzegbaar';
+  const minDate = new Date(); minDate.setMonth(minDate.getMonth() + 1);
+  const minISO = minDate.toISOString().slice(0, 10);
+  document.getElementById('v-opzeggen').innerHTML = `
+    <div class="card">
+      <div class="card-title">Lidmaatschap opzeggen</div>
+      <p class="text-muted mb16">Je huidige abonnement: <strong style="color:var(--white)">${m.aboFull || m.abo}</strong></p>
+      ${!isMonth ? '<div style="background:var(--amber-soft);color:var(--amber);padding:14px;border-radius:12px;font-size:13px;font-weight:700;margin-bottom:16px">⚠ Je hebt een jaarcontract. Opzegging kan pas aan het einde van de contractperiode.</div>' : ''}
+      <div class="gap12">
+        <div><label class="field">Reden van opzegging</label>
+        <select id="opzReden"><option value="">Selecteer een reden…</option><option>Verhuizing</option><option>Financieel</option><option>Blessure / gezondheid</option><option>Geen tijd meer</option><option>Niet tevreden</option><option>Anders</option></select></div>
+        <div><label class="field">Gewenste einddatum</label><input id="opzDatum" type="date" min="${minISO}"></div>
+        <div><label class="field">Toelichting (optioneel)</label><textarea id="opzToel" placeholder="Eventuele toelichting…"></textarea></div>
+      </div>
+      <button class="btn btn-red mt16" onclick="sendOpzeggen()">Opzegging indienen</button>
+    </div>`;
+  show('opzeggen', 'Opzeggen');
+}
+async function sendOpzeggen() {
+  const reden = document.getElementById('opzReden').value;
+  const datum = document.getElementById('opzDatum').value;
+  if (!reden || !datum) return toast('Vul alle velden in', true);
+  await sendRequest('opzegging', { reden, einddatum: datum, toelichting: document.getElementById('opzToel').value });
+}
+
+/* ─── Wijzigen ─── */
+function showWijzigen() {
+  document.getElementById('v-wijzigen').innerHTML = `
+    <div class="card">
+      <div class="card-title">Abonnement wijzigen</div>
+      <p class="text-muted mb16">Huidig: <strong style="color:var(--white)">${ACTIVE.aboFull || ACTIVE.abo}</strong></p>
+      <div class="gap12">
+        <div><label class="field">Gewenst abonnement</label>
+        <select id="wijNieuw"><option value="">Kies nieuw abonnement…</option><option>Fitness</option><option>Kickboksen</option><option>Combi (Fitness + Kickboksen)</option><option>Personal Training</option><option>10-rittenkaart</option><option>Anders</option></select></div>
+        <div><label class="field">Toelichting (optioneel)</label><textarea id="wijToel" placeholder="Eventuele wensen of vragen…"></textarea></div>
+      </div>
+      <button class="btn btn-red mt16" onclick="sendWijzigen()">Wijziging aanvragen</button>
+    </div>`;
+  show('wijzigen', 'Wijzigen');
+}
+async function sendWijzigen() {
+  const nieuw = document.getElementById('wijNieuw').value;
+  if (!nieuw) return toast('Kies een abonnement', true);
+  await sendRequest('wijziging', { nieuwAbo: nieuw, toelichting: document.getElementById('wijToel').value });
+}
+
+/* ─── Pauzeren ─── */
+function showPauzeren() {
+  document.getElementById('v-pauzeren').innerHTML = `
+    <div class="card">
+      <div class="card-title">Lidmaatschap pauzeren</div>
+      <div style="background:var(--blue-soft);color:var(--blue);padding:14px;border-radius:12px;font-size:13px;font-weight:700;margin-bottom:16px">ℹ Pauzeren is alleen mogelijk bij medische redenen of blessures. Een bewijs (doktersverklaring, foto brace, etc.) is verplicht.</div>
+      <div class="gap12">
+        <div><label class="field">Reden</label>
+        <select id="pauzReden"><option value="">Selecteer reden…</option><option>Blessure</option><option>Operatie / revalidatie</option><option>Langdurige ziekte</option><option>Zwangerschap</option><option>Anders (medisch)</option></select></div>
+        <div><label class="field">Pauzeren tot</label><input id="pauzTot" type="date"></div>
+        <div><label class="field">Bewijs uploaden</label><input id="pauzFile" type="file" accept="image/*,.pdf" style="padding:10px"></div>
+        <div><label class="field">Toelichting</label><textarea id="pauzToel" placeholder="Korte toelichting…"></textarea></div>
+      </div>
+      <button class="btn btn-red mt16" onclick="sendPauzeren()">Pauze aanvragen</button>
+    </div>`;
+  show('pauzeren', 'Pauzeren');
+}
+async function sendPauzeren() {
+  const reden = document.getElementById('pauzReden').value;
+  const tot = document.getElementById('pauzTot').value;
+  if (!reden || !tot) return toast('Vul alle velden in', true);
+  const file = document.getElementById('pauzFile').files[0];
+  let bewijsFile = null;
+  if (file) {
+    const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(file); });
+    bewijsFile = { name: file.name, type: file.type, data };
+  }
+  await sendRequest('pauze', { reden, pauzeTot: tot, pauzeTotISO: tot, toelichting: document.getElementById('pauzToel').value, bewijs: file?.name || '', bewijsFile });
+}
+
+/* ─── Gegevens ─── */
+function showGegevens() {
+  document.getElementById('v-gegevens').innerHTML = `
+    <div class="card">
+      <div class="card-title">Gegevens wijzigen</div>
+      <p class="text-muted mb16">Geef aan wat je wilt wijzigen. De administratie verwerkt het zo snel mogelijk.</p>
+      <div class="gap12">
+        <div><label class="field">Nieuw IBAN</label><input id="gIban" placeholder="NL00 BANK 0000 0000 00"></div>
+        <div><label class="field">Nieuw adres</label><input id="gAdres" placeholder="Straat + huisnr, postcode, plaats"></div>
+        <div><label class="field">Nieuw telefoonnummer</label><input id="gTel" type="tel" placeholder="+31 6 ..."></div>
+        <div><label class="field">Overige wijzigingen</label><textarea id="gOverig" placeholder="Andere gegevens die je wilt wijzigen…"></textarea></div>
+      </div>
+      <button class="btn btn-red mt16" onclick="sendGegevens()">Wijziging doorsturen</button>
+    </div>`;
+  show('gegevens', 'Gegevens');
+}
+async function sendGegevens() {
+  const iban = document.getElementById('gIban').value.trim();
+  const adres = document.getElementById('gAdres').value.trim();
+  const tel = document.getElementById('gTel').value.trim();
+  const overig = document.getElementById('gOverig').value.trim();
+  if (!iban && !adres && !tel && !overig) return toast('Vul minstens één veld in', true);
+  const payload = {};
+  if (iban) payload.iban = iban;
+  if (adres) payload.adres = adres;
+  if (tel) payload.telefoon = tel;
+  if (overig) payload.overig = overig;
+  await sendRequest('gegevens', payload);
+}
+
+/* ─── Send Request ─── */
+async function sendRequest(type, payload) {
+  try {
+    const res = await api('request', { token: TOKEN, memberId: ACTIVE.id, type, payload });
+    if (res.ok) {
+      document.getElementById('v-sent').innerHTML = `
+        <div style="text-align:center;padding-top:40px">
+          <div class="sent-icon">✓</div>
+          <h2 style="font-size:20px;font-weight:900;text-transform:uppercase">${type === 'opzegging' ? 'Opzegging ingediend' : type === 'pauze' ? 'Pauze aangevraagd' : type === 'wijziging' ? 'Wijziging aangevraagd' : 'Gegevens verstuurd'}</h2>
+          <p class="text-muted mt12">De administratie van Team Champ bekijkt je aanvraag. Je ontvangt een bevestiging per e-mail.</p>
+          <button class="btn btn-dark mt24" onclick="renderHome()">Terug naar overzicht</button>
+        </div>`;
+      show('sent', 'Verstuurd');
+    } else {
+      toast('Er ging iets mis: ' + (res.error || 'onbekend'), true);
+    }
+  } catch { toast('Verbindingsfout', true); }
+}
+
+/* ─── Toast ─── */
+function toast(msg, isError) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = isError ? 'var(--red)' : 'var(--green)';
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+/* ─── Logout ─── */
+function logout() {
+  TOKEN = ''; MEMBERS = []; ACTIVE = null;
+  localStorage.removeItem('tc_token'); localStorage.removeItem('tc_members');
+  document.getElementById('loginId').value = '';
+  document.querySelectorAll('.ci').forEach(i => i.value = '');
+  show('login', 'Mijn Lidmaatschap');
+}
+
+/* ─── Auto-login ─── */
+(function() {
+  const t = localStorage.getItem('tc_token');
+  const m = localStorage.getItem('tc_members');
+  if (t && m) { try { TOKEN = t; MEMBERS = JSON.parse(m); if (MEMBERS.length) renderHome(); } catch {} }
+})();
+</script>
+</body>
+</html>
