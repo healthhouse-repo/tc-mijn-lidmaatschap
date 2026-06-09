@@ -2,15 +2,7 @@
   "version": 2,
   "framework": null,
   "buildCommand": "",
-  "outputDirectory": "public",
-  "functions": {
-    "api/*.mjs": {
-      "runtime": "@vercel/node@3"
-    }
-  },
-  "crons": [
-    { "path": "/api/healthcheck", "schedule": "0 8 * * 1" }
-  ],
+  "installCommand": "npm install",
   "headers": [
     {
       "source": "/api/(.*)",
