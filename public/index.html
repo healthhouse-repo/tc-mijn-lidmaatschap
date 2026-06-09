@@ -205,7 +205,7 @@ select option { background: var(--surface2); color: var(--white); }
 <div class="toast" id="toast"></div>
 
 <!-- QR Library -->
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 
 <script>
 /* ─── State ─── */
@@ -347,7 +347,7 @@ function renderHome() {
 
     <div class="qr-card" onclick="showQrFullscreen()">
       <div class="qr-title">📲 Inchecken</div>
-      <canvas id="qrCanvas"></canvas>
+      <div id="qrCanvas" style="display:inline-block"></div>
       <div class="qr-hint">Tik om te vergroten · Laat scannen bij de balie</div>
     </div>
 
@@ -373,21 +373,23 @@ function renderHome() {
 }
 
 /* ─── QR ─── */
+let _qrSmall = null;
 function renderQr() {
-  const canvas = document.getElementById('qrCanvas');
-  if (!canvas || !ACTIVE?.qrToken) return;
-  QRCode.toCanvas(canvas, ACTIVE.qrToken, { width: 200, margin: 2, color: { dark: '#FAFAFA', light: '#111111' } });
+  const el = document.getElementById('qrCanvas');
+  if (!el || !ACTIVE?.qrToken) return;
+  el.innerHTML = '';
+  _qrSmall = new QRCode(el, { text: ACTIVE.qrToken, width: 200, height: 200, colorDark: '#FAFAFA', colorLight: '#111111', correctLevel: QRCode.CorrectLevel.M });
 }
 function showQrFullscreen() {
   if (!ACTIVE?.qrToken) return;
   const div = document.createElement('div');
   div.className = 'qr-fullscreen';
   div.innerHTML = `<button class="close-fs" onclick="this.parentElement.remove()">✕</button>
-    <canvas id="qrFull"></canvas>
+    <div id="qrFull" style="display:inline-block"></div>
     <div class="member-label">Scan bij de balie</div>
     <div class="member-name-big">${ACTIVE.name}</div>`;
   document.body.appendChild(div);
-  QRCode.toCanvas(document.getElementById('qrFull'), ACTIVE.qrToken, { width: 280, margin: 2, color: { dark: '#FAFAFA', light: '#0a0a0a' } });
+  new QRCode(document.getElementById('qrFull'), { text: ACTIVE.qrToken, width: 280, height: 280, colorDark: '#FAFAFA', colorLight: '#0a0a0a', correctLevel: QRCode.CorrectLevel.M });
 }
 
 /* ─── History ─── */

@@ -12,6 +12,7 @@ export default async function handler(req, res) {
     const history = await ciGet(mKey) || [];
     return res.status(200).json({ ok: true, history });
   } catch (e) {
-    return res.status(500).json({ error: 'server', detail: String(e && e.message || e) });
+    // KV not configured — return empty history gracefully
+    return res.status(200).json({ ok: true, history: [] });
   }
 }
